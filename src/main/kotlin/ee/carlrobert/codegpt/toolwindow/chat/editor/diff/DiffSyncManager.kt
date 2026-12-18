@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.application.runInEdt
 import com.intellij.openapi.application.runReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.application.runUndoTransparentWriteAction
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -107,18 +108,16 @@ object DiffSyncManager {
                 val listener = fileToListener.remove(filePath)
 
                 if (listener != null) {
-                    ReadAction.nonBlocking<Document?> {
-                        val virtualFile = LocalFileSystem.getInstance().findFileByPath(filePath)
-                        if (virtualFile == null) {
-                            null
-                        } else {
-                            FileDocumentManager.getInstance().getDocument(virtualFile)
+                    application.invokeLater({
+                        runReadActionBlocking {
+                            val virtualFile = LocalFileSystem.getInstance().findFileByPath(filePath)
+                            if (virtualFile != null) {
+                                FileDocumentManager.getInstance()
+                                    .getDocument(virtualFile)
+                                    ?.removeDocumentListener(listener)
+                            }
                         }
-                    }.finishOnUiThread(ModalityState.any()) { document ->
-                        if (document != null) {
-                            document.removeDocumentListener(listener)
-                        }
-                    }.submit(AppExecutorUtil.getAppExecutorService())
+                    }, ModalityState.any())
                 }
             }
         }

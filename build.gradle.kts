@@ -70,10 +70,10 @@ dependencies {
 
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.JUnit5)
-    }
 
-    implementation(project(":proxyai-telemetry"))
-    implementation(project(":proxyai-treesitter"))
+        pluginComposedModule(implementation(project(":proxyai-telemetry")))
+        pluginComposedModule(implementation(project(":proxyai-treesitter")))
+    }
 
     implementation(platform(libs.slf4j.bom))
     implementation(platform(libs.jackson.bom))
